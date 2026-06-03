@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "userGameProfile": {
+      "title": "User Game Profile",
+      "description": "Defines the active game progression stats and state of a logged-in account, safeguarding local progress in the cloud.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The exact authenticated unique user ID of the creator."
+        },
+        "email": {
+          "type": "string",
+          "description": "The verified user email address."
+        },
+        "clicks": {
+          "type": "number",
+          "description": "Current click points/currency. Maximum count 1e12 to prevent overflows."
+        },
+        "reputation": {
+          "type": "number",
+          "description": "Current PR/reputation meter level (0 to 100)."
+        },
+        "prestigeTimes": {
+          "type": "number",
+          "description": "Total times the user has sold their portal."
+        },
+        "upgrades": {
+          "type": "array",
+          "description": "Array of upgraded components showing purchased count."
+        },
+        "platforms": {
+          "type": "array",
+          "description": "Follower counts and configurations across active networks."
+        },
+        "milestones": {
+          "type": "array",
+          "description": "Array indicating locked or earned generational milestones."
+        },
+        "memes": {
+          "type": "array",
+          "description": "List of the latest 10 published memes on user's portfolio."
+        },
+        "lastSaved": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server-synced ISO timestamp of the last successful save."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "clicks",
+        "reputation",
+        "prestigeTimes",
+        "upgrades",
+        "platforms",
+        "milestones",
+        "memes",
+        "lastSaved"
+      ]
+    },
+    "leaderboardProfile": {
+      "title": "Leaderboard Profile",
+      "description": "A public, PII-free snippet of active players' high scores for the multiplayer ranking board.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Primary creator key."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The non-anonymous public moniker."
+        },
+        "clicks": {
+          "type": "number",
+          "description": "Accumulated points score."
+        },
+        "followers": {
+          "type": "number",
+          "description": "Accumulated audience scope across all networks."
+        },
+        "lastSaved": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO time representation."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "clicks",
+        "followers",
+        "lastSaved"
+      ]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "userGameProfile",
+      "description": "Saves state of each user under their own userId path. Read/Write is locked to the owner."
+    },
+    "leaderboard/{userId}": {
+      "schema": "leaderboardProfile",
+      "description": "Clean, email-free high score entry for real-time comparative rankings. Public reads are permitido."
+    }
+  }
+}

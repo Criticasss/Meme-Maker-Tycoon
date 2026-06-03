@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Helpers inside primary block
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validate overall data-types, bounds and dimensions of the User Game State
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() <= 128 && data.uid == request.auth.uid &&
+             data.email is string && data.email.size() <= 256 &&
+             data.clicks is number && data.clicks >= 0 &&
+             data.reputation is number && data.reputation >= 0 && data.reputation <= 100 &&
+             data.prestigeTimes is number && data.prestigeTimes >= 0 &&
+             data.upgrades is list && data.upgrades.size() <= 50 &&
+             data.platforms is list && data.platforms.size() <= 10 &&
+             data.milestones is list && data.milestones.size() <= 20 &&
+             data.memes is list && data.memes.size() <= 50 &&
+             data.lastSaved is string && data.lastSaved.size() <= 100;
+    }
+
+    // 3. Match block for users collection
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && isEmailVerified() && isValidUser(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isEmailVerified() && isValidUser(incoming()) && 
+                    incoming().uid == existing().uid && 
+                    incoming().email == existing().email;
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+  }
+}

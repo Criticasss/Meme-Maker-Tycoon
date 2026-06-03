@@ -1,0 +1,6 @@
+{
+  "name": "La Fábrica de Memes Tycoon",
+  "description": "Un divertido minijuego clicker e incremental satírico donde creas memes absurdos para conquistar internet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
